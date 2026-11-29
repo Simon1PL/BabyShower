@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf4" />
+    <meta
+      name="description"
+      content="Zagłosuj z nami: chłopczyk czy dziewczynka? Świętujmy razem wielką małą niespodziankę."
+    />
+    <title>Chłopczyk czy dziewczynka? — Wielka mała niespodzianka</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Wielka mała niespodzianka — strona główna">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>Wielka mała <strong>niespodzianka</strong></span>
+        </a>
+        <div class="account-area">
+          <span id="account-status" class="account-status">Zaloguj się, aby zagłosować</span>
+          <div id="google-button" class="google-button"></div>
+          <button id="sign-out" class="sign-out" type="button" hidden>Wyloguj</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span>Mała osoba. Wielkie emocje.</p>
+            <h1 id="page-title">Chłopczyk<br />czy <span>dziewczynka?</span></h1>
+            <p class="intro">
+              Jedno maleństwo, mnóstwo miłości i jedna wielka zagadka.
+              Oddaj swój głos i zgadnij, kto już niedługo skradnie nasze serca.
+            </p>
+            <a class="scroll-link" href="#glosowanie">
+              <span class="scroll-icon" aria-hidden="true">↓</span>
+              Wybierz swoją drużynę
+            </a>
+          </div>
+
+          <div class="illustration" aria-label="Ilustracja śpiącego maluszka wśród gwiazdek">
+            <span class="orbit orbit-one"></span>
+            <span class="orbit orbit-two"></span>
+            <span class="sparkle sparkle-one">✦</span>
+            <span class="sparkle sparkle-two">✧</span>
+            <span class="sparkle sparkle-three">✳</span>
+            <span class="moon" aria-hidden="true"></span>
+            <div class="baby-scene" aria-hidden="true">
+              <div class="baby-blanket"></div>
+              <div class="baby-body"></div>
+              <div class="baby-head">
+                <span class="baby-ear ear-left"></span>
+                <span class="baby-ear ear-right"></span>
+                <span class="baby-hair"></span>
+                <span class="baby-eye eye-left"></span>
+                <span class="baby-eye eye-right"></span>
+                <span class="baby-cheek cheek-left"></span>
+                <span class="baby-cheek cheek-right"></span>
+                <span class="baby-smile"></span>
+              </div>
+              <span class="baby-hand"></span>
+              <span class="baby-foot"></span>
+            </div>
+            <span class="floating-heart heart-one">♥</span>
+            <span class="floating-heart heart-two">♥</span>
+            <div class="illustration-caption">
+              <span>już nie możemy się doczekać</span>
+              <span class="caption-star">✦</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="vote-section" id="glosowanie" aria-labelledby="vote-heading">
+          <div class="section-heading">
+            <p class="eyebrow"><span class="eyebrow-line"></span>Wybór należy do Ciebie</p>
+            <h2 id="vote-heading">Która drużyna <span>ma rację?</span></h2>
+            <p>Wybierz stronę i dołącz do zabawy. Każdy głos się liczy!</p>
+          </div>
+
+          <section id="personal-vote-summary" class="personal-vote-summary" aria-live="polite" hidden>
+            <h3>Twoje podsumowanie</h3>
+            <div id="personal-vote-details"></div>
+            <div class="personal-vote-controls">
+              <button id="refresh-blik" class="sign-out" type="button" hidden>Odśwież BLIK</button>
+              <div id="blik-results" class="vote-message" hidden>
+                <p id="blik-status" role="status"></p>
+                <ul id="blik-transfers" hidden></ul>
+              </div>
+            </div>
+          </section>
+
+          <div class="team-grid">
+            <button class="team-card team-boy" type="button" data-choice="boy" aria-pressed="false">
+              <span class="team-decoration decoration-boy" aria-hidden="true">✦</span>
+              <span class="team-illustration boy-illustration" aria-hidden="true">
+                <span class="mini-cloud"></span>
+                <span class="mini-star star-a">✦</span>
+                <span class="mini-star star-b">✧</span>
+                <span class="mini-balloon balloon-blue"></span>
+                <span class="mini-balloon-string"></span>
+              </span>
+              <span class="team-label">Drużyna</span>
+              <span class="team-name">Chłopczyk</span>
+              <span class="team-prompt">Mam przeczucie, że to on!</span>
+              <span class="vote-stats">
+                <span class="vote-count">
+                  <strong data-vote-count="boy">--</strong>
+                  <span data-vote-label="boy">osób w drużynie</span>
+                </span>
+                <span class="vote-meta">
+                  <span class="vote-odds-caption">
+                    <span>Aktualny kurs</span>
+                    <small>końcowy kurs może być inny</small>
+                  </span>
+                  <strong data-vote-odds="boy">--</strong>
+                </span>
+                <span
+                  class="vote-meter"
+                  role="progressbar"
+                  aria-label="Udział osób głosujących na chłopczyka"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <span class="vote-meter-fill" data-vote-bar="boy"></span>
+                </span>
+              </span>
+              <span class="card-action">
+                <span class="card-action-label">Głosuję na chłopczyka</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </button>
+
+            <button class="team-card team-girl" type="button" data-choice="girl" aria-pressed="false">
+              <span class="team-decoration decoration-girl" aria-hidden="true">✳</span>
+              <span class="team-illustration girl-illustration" aria-hidden="true">
+                <span class="mini-cloud"></span>
+                <span class="mini-star star-a">✦</span>
+                <span class="mini-star star-b">✧</span>
+                <span class="mini-balloon balloon-pink"></span>
+                <span class="mini-balloon-string"></span>
+              </span>
+              <span class="team-label">Drużyna</span>
+              <span class="team-name">Dziewczynka</span>
+              <span class="team-prompt">Czuję, że to mała księżniczka!</span>
+              <span class="vote-stats">
+                <span class="vote-count">
+                  <strong data-vote-count="girl">--</strong>
+                  <span data-vote-label="girl">osób w drużynie</span>
+                </span>
+                <span class="vote-meta">
+                  <span class="vote-odds-caption">
+                    <span>Aktualny kurs</span>
+                    <small>końcowy kurs może być inny</small>
+                  </span>
+                  <strong data-vote-odds="girl">--</strong>
+                </span>
+                <span
+                  class="vote-meter"
+                  role="progressbar"
+                  aria-label="Udział osób głosujących na dziewczynkę"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <span class="vote-meter-fill" data-vote-bar="girl"></span>
+                </span>
+              </span>
+              <span class="card-action">
+                <span class="card-action-label">Głosuję na dziewczynkę</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          </div>
+          <div id="vote-message" class="vote-message" role="status" aria-live="polite" hidden>
+            <span id="message-text"></span>
+          </div>
+        </section>
+
+        <section class="payment-note" aria-label="Informacje o głosowaniu">
+          <span class="payment-icon" aria-hidden="true">♡</span>
+          <p>To głosowanie jest częścią naszej rodzinnej zabawy.<br /><strong>Dziękujemy, że świętujesz z nami!</strong></p>
+        </section>
+      </main>
+
+        <dialog id="blik-dialog" class="blik-dialog" aria-labelledby="blik-dialog-title">
+          <button id="close-blik-dialog" class="blik-dialog-close" type="button" aria-label="Zamknij">
+            &times;
+          </button>
+          <p class="blik-dialog-eyebrow">Wielka mała niespodzianka</p>
+          <h2 id="blik-dialog-title">Dane do przelewu BLIK</h2>
+          <p id="blik-dialog-choice" class="blik-dialog-intro"></p>
+          <div class="blik-details">
+            <p class="blik-field-label">Numer telefonu</p>
+            <p class="blik-field-value">606 717 717</p>
+            <p class="blik-field-label">Tytuł przelewu</p>
+            <p id="blik-dialog-transfer-title" class="blik-field-value blik-transfer-title"></p>
+          </div>
+          <p class="blik-dialog-note">
+            Wpłata może być dowolnej kwoty.
+            Otwórz aplikację banku i użyj powyższych danych do płatności BLIK na telefon.
+          </p>
+          <button id="confirm-blik-dialog" class="blik-dialog-action" type="button">Gotowe</button>
+        </dialog>
+
+      <footer class="footer">
+        <span>Zrobione z miłością dla małego cudu <span aria-hidden="true">♥</span></span>
+        <span>Nie możemy się doczekać, aż Cię poznamy!</span>
+      </footer>
+    </div>
+  </body>
+</html>
