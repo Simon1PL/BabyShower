@@ -526,6 +526,42 @@ h2 span {
   gap: 22px;
 }
 
+.team-grid[hidden],
+.results-loader[hidden] {
+  display: none;
+}
+
+.results-loader {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #81766e;
+  font-size: 13px;
+}
+
+.results-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(100, 141, 166, 0.2);
+  border-top-color: var(--blue-deep);
+  border-radius: 50%;
+  animation: results-spin 850ms linear infinite;
+}
+
+@keyframes results-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-spinner {
+    animation: none;
+  }
+}
+
 .team-card {
   position: relative;
   min-height: 263px;
@@ -557,6 +593,29 @@ h2 span {
 .team-card:disabled {
   cursor: not-allowed;
   opacity: 0.72;
+}
+
+.team-card[aria-disabled="true"]:not(:disabled) {
+  cursor: help;
+}
+
+.team-card[aria-disabled="true"]:not(:disabled):hover::after,
+.team-card[aria-disabled="true"]:not(:disabled):focus-visible::after {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: rgba(56, 55, 55, 0.92);
+  color: #fffaf4;
+  content: "Zaloguj się przez Google, aby wybrać drużynę";
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
 }
 
 .team-boy {
@@ -836,6 +895,17 @@ h2 span {
 
 .vote-message.has-error {
   color: #aa5962;
+}
+
+.login-required-message {
+  margin: 0 0 18px;
+  color: #81766e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.login-required-message[hidden] {
+  display: none;
 }
 
 .vote-message[hidden],

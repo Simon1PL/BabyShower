@@ -7,7 +7,6 @@ const signOutButton = document.querySelector("#sign-out");
 const refreshBlikButton = document.querySelector("#refresh-blik");
 const blikResults = document.querySelector("#blik-results");
 const blikStatus = document.querySelector("#blik-status");
-const blikTransfers = document.querySelector("#blik-transfers");
 let blikRequest = null;
 const messageText = document.querySelector("#message-text");
 const voteMessage = document.querySelector("#vote-message");
@@ -17,22 +16,15 @@ const blikDialogTransferTitle = document.querySelector("#blik-dialog-transfer-ti
 const personalVoteSummary = document.querySelector("#personal-vote-summary");
 const personalVoteDetails = document.querySelector("#personal-vote-details");
 const teamCards = [...document.querySelectorAll(".team-card")];
+const teamGrid = document.querySelector("#team-grid");
+const resultsLoader = document.querySelector("#results-loader");
+const resultsError = document.querySelector("#results-error");
+const resultsErrorText = document.querySelector("#results-error-text");
+const retryResultsButton = document.querySelector("#retry-results");
+const loginRequiredMessage = document.querySelector("#login-required-message");
 
-const sampleContributions = [
-  { team: "boy", voterId: "boy-1", amountPln: 10 },
-  { team: "boy", voterId: "boy-2", amountPln: 20 },
-  { team: "boy", voterId: "boy-3", amountPln: 20 },
-  { team: "boy", voterId: "boy-4", amountPln: 30 },
-  { team: "boy", voterId: "boy-5", amountPln: 30 },
-  { team: "boy", voterId: "boy-6", amountPln: 40 },
-  { team: "boy", voterId: "saicxs123", emailPrefix: "saicxs123", amountPln: 50 },
-  { team: "girl", voterId: "girl-1", amountPln: 10 },
-  { team: "girl", voterId: "girl-2", amountPln: 30 },
-  { team: "girl", voterId: "girl-3", amountPln: 60 },
-  { team: "girl", voterId: "girl-4", amountPln: 80 },
-];
-
-let currentContributions = sampleContributions;
+let currentContributions = [];
+let hasLoadedContributions = false;
 let hasConflictingTeamPayments = false;
 let isTeamLocked = false;
 
@@ -160,7 +152,7 @@ function appendPersonalDetail(container, label, value) {
 
 function renderPersonalVoteSummary(email) {
   personalVoteDetails.replaceChildren();
-  personalVoteSummary.hidden = !email;
+  personalVoteSummary.hidden = !email || !hasLoadedContributions;
   personalVoteSummary.classList.toggle("summary-boy", Boolean(email && selectedChoice === "boy"));
   personalVoteSummary.classList.toggle("summary-girl", Boolean(email && selectedChoice === "girl"));
   if (!email) return;
@@ -245,11 +237,19 @@ function renderPersonalVoteSummary(email) {
 
 let signedInEmail = "";
 let selectedChoice = "";
+const rememberedAccountStorageKey = "baby-shower-last-account";
 
 function showMessage(message, isError = false) {
   voteMessage.hidden = false;
   messageText.textContent = message;
   voteMessage.classList.toggle("has-error", isError);
+}
+
+function showRememberedAccount() {
+  const rememberedEmail = localStorage.getItem(rememberedAccountStorageKey);
+  accountStatus.textContent = rememberedEmail
+    ? `Ostatnio używane konto: ${rememberedEmail} — zaloguj się ponownie`
+    : "Zaloguj się, aby zagłosować";
 }
 
 function updateSelectedTeam(team) {
@@ -277,7 +277,13 @@ function syncTeamCards() {
     const isLockedOut = hasConflictingTeamPayments ||
       (isTeamLocked && (!selectedChoice || selectedChoice !== card.dataset.choice));
 
-    card.disabled = !signedInEmail || Boolean(isLockedOut);
+    card.disabled = !hasLoadedContributions || Boolean(isLockedOut);
+    card.setAttribute("aria-disabled", String(!signedInEmail || card.disabled));
+    if (!signedInEmail) {
+      card.setAttribute("aria-describedby", "login-required-message");
+    } else {
+      card.removeAttribute("aria-describedby");
+    }
     card.classList.toggle("is-selected", Boolean(selectedChoice && isSelected));
     card.classList.toggle("is-not-selected", Boolean(selectedChoice && !isSelected));
     card.setAttribute("aria-pressed", String(Boolean(selectedChoice && isSelected)));
@@ -310,6 +316,8 @@ function openBlikDetails(choice, email) {
 
 function setSignedIn(email) {
   signedInEmail = email;
+  loginRequiredMessage.hidden = true;
+  localStorage.setItem(rememberedAccountStorageKey, email);
   accountStatus.textContent = email;
   googleButton.hidden = true;
   signOutButton.hidden = false;
@@ -341,17 +349,16 @@ function setSignedIn(email) {
 function clearSignedIn() {
   signedInEmail = "";
   selectedChoice = "";
+  localStorage.removeItem(rememberedAccountStorageKey);
   hasConflictingTeamPayments = false;
   isTeamLocked = false;
-  accountStatus.textContent = "Zaloguj się, aby zagłosować";
+  showRememberedAccount();
+  loginRequiredMessage.hidden = !hasLoadedContributions;
   googleButton.hidden = false;
   signOutButton.hidden = true;
   refreshBlikButton.hidden = true;
-  blikRequest?.abort();
-  blikRequest = null;
   refreshBlikButton.disabled = false;
   blikResults.hidden = true;
-  blikTransfers.replaceChildren();
   personalVoteDetails.replaceChildren();
   personalVoteSummary.hidden = true;
   voteMessage.hidden = true;
@@ -400,7 +407,7 @@ function initializeGoogleSignIn() {
   window.google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
     callback: handleGoogleCredential,
-    auto_select: true,
+    auto_select: false,
   });
   window.google.accounts.id.renderButton(googleButton, {
     type: "standard",
@@ -434,26 +441,41 @@ teamCards.forEach((card) => {
   });
 });
 
-refreshBlikButton.addEventListener("click", async () => {
-  if (!signedInEmail || blikRequest) return;
+function showContributionError(message) {
+  resultsLoader.hidden = true;
+  resultsErrorText.textContent = message;
+  resultsError.hidden = false;
+}
+
+async function refreshContributions() {
+  if (blikRequest) return;
 
   const controller = new AbortController();
   blikRequest = controller;
-  refreshBlikButton.disabled = true;
-  blikResults.hidden = false;
-  blikStatus.textContent = "Pobieranie przelewów BLIK…";
-  blikTransfers.replaceChildren();
-  blikTransfers.hidden = true;
+  let timedOut = false;
+  const timeoutId = window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 15000);
+  hasLoadedContributions = false;
+  resultsLoader.hidden = false;
+  resultsError.hidden = true;
+  teamGrid.hidden = true;
+  personalVoteSummary.hidden = true;
+  loginRequiredMessage.hidden = true;
+  blikResults.hidden = true;
+  refreshBlikButton.disabled = Boolean(signedInEmail);
+  syncTeamCards();
 
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const endpoint = local
-    ? "http://localhost:7072/api/alior/blik-transfers"
+    ? "http://localhost:7073/api/alior/blik-transfers"
     : "/api/alior/blik-transfers";
 
   try {
     const response = await fetch(endpoint, { method: "POST", signal: controller.signal });
     if (response.status === 429) {
-      blikStatus.textContent = "Bank ograniczył liczbę odczytów. Spróbuj ponownie później.";
+      showContributionError("Bank ograniczył liczbę odczytów. Spróbuj ponownie później.");
       return;
     }
     if (!response.ok) throw new Error("BLIK refresh failed");
@@ -465,6 +487,11 @@ refreshBlikButton.addEventListener("click", async () => {
     currentContributions = transfers
       .map(getContributionFromTransfer)
       .filter((contribution) => contribution !== null);
+    hasLoadedContributions = true;
+    resultsLoader.hidden = true;
+    resultsError.hidden = true;
+    teamGrid.hidden = false;
+    loginRequiredMessage.hidden = Boolean(signedInEmail);
     if (signedInEmail) {
       const emailPrefix = signedInEmail.split("@", 1)[0].toLocaleLowerCase("pl-PL");
       const personalContributions = currentContributions.filter(
@@ -482,29 +509,32 @@ refreshBlikButton.addEventListener("click", async () => {
       } else if (contributionTeams.size > 1) {
         selectedChoice = hasSavedChoice ? savedChoice : "";
       }
-      syncTeamCards();
     }
+    syncTeamCards();
     renderPersonalVoteSummary(signedInEmail);
     renderVoteResults(currentContributions);
 
-    for (const { title, amount } of transfers) {
-      const row = document.createElement("li");
-      row.textContent = [title, amount].filter(Boolean).join(" · ");
-      blikTransfers.append(row);
+    if (signedInEmail) {
+      blikStatus.textContent = currentContributions.length ? "" : "Brak pasujących przelewów BLIK.";
+      blikResults.hidden = currentContributions.length > 0;
     }
-    blikTransfers.hidden = transfers.length === 0;
-    blikStatus.textContent = transfers.length ? "Otrzymane przelewy BLIK" : "Brak pasujących przelewów BLIK.";
   } catch {
-    if (!controller.signal.aborted) {
-      blikStatus.textContent = "Nie udało się pobrać przelewów BLIK. Spróbuj ponownie później.";
+    if (timedOut) {
+      showContributionError("Przekroczono czas oczekiwania na aktualne wyniki. Spróbuj ponownie.");
+    } else if (!controller.signal.aborted) {
+      showContributionError("Nie udało się pobrać aktualnych wyników. Sprawdź połączenie z API i spróbuj ponownie.");
     }
   } finally {
+    window.clearTimeout(timeoutId);
     if (blikRequest === controller) {
       blikRequest = null;
       refreshBlikButton.disabled = false;
     }
   }
-});
+}
+
+refreshBlikButton.addEventListener("click", refreshContributions);
+retryResultsButton.addEventListener("click", refreshContributions);
 
 signOutButton.addEventListener("click", () => {
   if (window.google?.accounts?.id) {
@@ -514,4 +544,11 @@ signOutButton.addEventListener("click", () => {
 });
 
 initializeGoogleSignIn();
-renderVoteResults(currentContributions);
+const rememberedEmail = localStorage.getItem(rememberedAccountStorageKey);
+if (rememberedEmail) {
+  setSignedIn(rememberedEmail);
+} else {
+  showRememberedAccount();
+  renderVoteResults(currentContributions);
+}
+refreshContributions();

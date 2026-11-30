@@ -87,6 +87,15 @@
             <p>Wybierz stronę i dołącz do zabawy. Każdy głos się liczy!</p>
           </div>
 
+          <div id="results-loader" class="results-loader" role="status" aria-live="polite">
+            <span class="results-spinner" aria-hidden="true"></span>
+            <span>Ładowanie aktualnych wyników…</span>
+          </div>
+          <div id="results-error" class="vote-message has-error" role="alert" aria-live="assertive" hidden>
+            <span id="results-error-text"></span>
+            <button id="retry-results" class="sign-out" type="button">Spróbuj ponownie</button>
+          </div>
+
           <section id="personal-vote-summary" class="personal-vote-summary" aria-live="polite" hidden>
             <h3>Twoje podsumowanie</h3>
             <div id="personal-vote-details"></div>
@@ -94,12 +103,15 @@
               <button id="refresh-blik" class="sign-out" type="button" hidden>Odśwież BLIK</button>
               <div id="blik-results" class="vote-message" hidden>
                 <p id="blik-status" role="status"></p>
-                <ul id="blik-transfers" hidden></ul>
               </div>
             </div>
           </section>
 
-          <div class="team-grid">
+          <p id="login-required-message" class="login-required-message" hidden>
+            Zaloguj się przez Google, aby móc wybrać drużynę. Przycisk logowania znajduje się u góry strony.
+          </p>
+
+          <div id="team-grid" class="team-grid" hidden>
             <button class="team-card team-boy" type="button" data-choice="boy" aria-pressed="false">
               <span class="team-decoration decoration-boy" aria-hidden="true">✦</span>
               <span class="team-illustration boy-illustration" aria-hidden="true">
