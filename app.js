@@ -199,7 +199,7 @@ function renderPersonalVoteSummary(email) {
   const paymentRefreshHint = document.createElement("p");
   paymentRefreshHint.className = "payment-refresh-hint";
   paymentRefreshHint.textContent =
-    "Po wpłacie kliknij „Odśwież BLIK”. Zarejestrowanie wpłaty może zająć do 24 godzin, ale zazwyczaj trwa dużo krócej.";
+    "Po wpłacie kliknij „Odśwież BLIK”. Wpłata pojawia się zwykle od razu, ale czasem może zająć kilka minut.";
 
   entry.append(heading, details, increaseButton);
   entry.append(paymentRefreshHint);
