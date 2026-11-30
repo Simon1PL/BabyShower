@@ -855,6 +855,25 @@ h2 span {
   transition: width 250ms ease;
 }
 
+.vote-members {
+  display: block;
+  margin-top: 7px;
+  color: #827a73;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.vote-members-label {
+  font-weight: 700;
+}
+
+.vote-members-list {
+  display: block;
+  margin-top: 2px;
+  white-space: pre-line;
+}
+
 .team-boy .vote-meter-fill {
   background: #8fb4c5;
 }

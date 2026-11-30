@@ -63,7 +63,7 @@ function getContributionFromTransfer(transfer) {
 
   return {
     team: titleMatch[1].toLowerCase() !== "d" ? "boy" : "girl",
-    voterId: emailPrefix.toLocaleLowerCase("pl-PL"),
+    voterId: emailPrefix.replace(/\s+/g, "").toLocaleLowerCase("pl-PL"),
     emailPrefix,
     amountPln,
   };
@@ -71,12 +71,13 @@ function getContributionFromTransfer(transfer) {
 
 function renderVoteResults(contributions) {
   const teamTotals = {
-    boy: { voters: new Set(), amount: 0 },
-    girl: { voters: new Set(), amount: 0 },
+    boy: { voters: new Set(), members: new Set(), amount: 0 },
+    girl: { voters: new Set(), members: new Set(), amount: 0 },
   };
 
   contributions.forEach(({ team, voterId, amountPln }) => {
     teamTotals[team].voters.add(voterId);
+    teamTotals[team].members.add(voterId);
     teamTotals[team].amount += amountPln;
   });
 
@@ -117,6 +118,8 @@ function renderVoteResults(contributions) {
       `${voterCount} ${getVoterLabel(voterCount)}, aktualny kurs ${odds}`,
     );
     meter.firstElementChild.style.width = `${percentage}%`;
+    document.querySelector(`[data-vote-members="${team}"]`).textContent =
+      [...totals.members].join("\n") || "Brak wpłat";
   });
 }
 
