@@ -36,6 +36,6 @@ The page automatically fetches contributions from the BLIK endpoint when it load
 
 ## Refresh BLIK
 
-The **Odśwież BLIK** button is in the signed-in participant summary. Both the automatic load and button make a POST and update the team totals and personal summary without displaying the returned transfer list. For local testing at `http://127.0.0.1:5500`, run the transfers API on `http://localhost:7073/api/alior/blik-transfers` and configure CORS to allow the exact origin `http://127.0.0.1:5500` (for Azure Functions Core Tools: `func start --port 7073 --cors http://127.0.0.1:5500`). For a hosted deployment, the page still calls the same-origin `/api/alior/blik-transfers` proxy.
+The **Odśwież BLIK** button is in the signed-in participant summary. Page load and manual refresh both send a GET to [the Azure transfer-email endpoint](https://azurefunctionstradingapp.azurewebsites.net/api/alior/transfer-emails). The endpoint returns a JSON array of transfers with a `title` string and a numeric PLN `amount`. The app updates the team totals and personal summary from that array.
 
-For a hosted deployment, route same-origin `POST /api/alior/blik-transfers` through a server-side proxy to the Azure Function. Configure the proxy to keep the function key server-side and preserve the browser's User-Agent. The existing Google sign-in controls button visibility in the UI. Access to the hosted proxy must be controlled separately because it returns the full filtered list.
+For local testing or GitHub Pages, the app calls the same Azure URL. Azure must allow the page's origin through CORS. On GitHub Pages, the origin is `https://simon1pl.github.io`.

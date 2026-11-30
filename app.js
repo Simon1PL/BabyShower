@@ -1,6 +1,8 @@
 // Add the OAuth 2.0 Client ID for a Web application from Google Cloud Console.
 const GOOGLE_CLIENT_ID = "256282070744-llia4vua8lnpebb1bg2q7peb9drt8cf8.apps.googleusercontent.com";
 
+const TRANSFER_EMAILS_URL = "https://azurefunctionstradingapp.azurewebsites.net/api/alior/transfer-emails";
+
 const accountStatus = document.querySelector("#account-status");
 const googleButton = document.querySelector("#google-button");
 const signOutButton = document.querySelector("#sign-out");
@@ -49,40 +51,18 @@ function getVoterLabel(count) {
   return "osób w drużynie";
 }
 
-function parseTransferAmount(amount) {
-  if (typeof amount === "number") {
-    return Number.isFinite(amount) && amount >= 0 ? amount : null;
-  }
-  if (typeof amount !== "string") return null;
-
-  const cleaned = amount.trim().replace(/\s/g, "").replace(/[^\d,.-]/g, "");
-  if (!cleaned) return null;
-
-  const lastComma = cleaned.lastIndexOf(",");
-  const lastPeriod = cleaned.lastIndexOf(".");
-  let normalized = cleaned;
-  if (lastComma > lastPeriod) {
-    normalized = cleaned.replace(/\./g, "").replace(",", ".");
-  } else if (lastPeriod > lastComma) {
-    normalized = cleaned.replace(/,/g, "");
-  }
-
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-}
-
 function getContributionFromTransfer(transfer) {
-  if (typeof transfer.title !== "string") return null;
+  if (typeof transfer?.title !== "string") return null;
 
-  const titleMatch = transfer.title.trim().match(/^(Ch|D)\s*-\s*(.+)$/i);
-  const amountPln = parseTransferAmount(transfer.amount);
-  if (!titleMatch || amountPln === null) return null;
+  const titleMatch = transfer.title.trim().match(/^(c\s*h|d)\s*-\s*(.+)$/is);
+  const amountPln = transfer.amount;
+  if (!titleMatch || !Number.isFinite(amountPln) || amountPln < 0) return null;
 
   const emailPrefix = titleMatch[2].trim();
   if (!emailPrefix) return null;
 
   return {
-    team: titleMatch[1].toLowerCase() === "ch" ? "boy" : "girl",
+    team: titleMatch[1].toLowerCase() !== "d" ? "boy" : "girl",
     voterId: emailPrefix.toLocaleLowerCase("pl-PL"),
     emailPrefix,
     amountPln,
@@ -467,20 +447,15 @@ async function refreshContributions() {
   refreshBlikButton.disabled = Boolean(signedInEmail);
   syncTeamCards();
 
-  const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  const endpoint = local
-    ? "http://localhost:7073/api/alior/blik-transfers"
-    : "/api/alior/blik-transfers";
-
   try {
-    const response = await fetch(endpoint, { method: "POST", signal: controller.signal });
+    const response = await fetch(TRANSFER_EMAILS_URL, { signal: controller.signal });
     if (response.status === 429) {
-      showContributionError("Bank ograniczył liczbę odczytów. Spróbuj ponownie później.");
+      showContributionError("Za dużo żądań. Spróbuj ponownie później.");
       return;
     }
     if (!response.ok) throw new Error("BLIK refresh failed");
 
-    const { transfers } = await response.json();
+    const transfers = await response.json();
     if (controller.signal.aborted) return;
     if (!Array.isArray(transfers)) throw new Error("BLIK endpoint returned an invalid response");
 
